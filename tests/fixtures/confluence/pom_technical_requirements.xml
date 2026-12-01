@@ -1,0 +1,57 @@
+<ac:structured-macro ac:name="toc" ac:schema-version="1"><ac:parameter ac:name="maxLevel">3</ac:parameter></ac:structured-macro>
+<ac:structured-macro ac:name="details" ac:schema-version="1"><ac:rich-text-body><table><tbody><tr><th>Owner</th><td><ac:link><ri:user ri:userkey="key-cheryl" /></ac:link></td></tr><tr><th>Status</th><td><ac:structured-macro ac:name="status"><ac:parameter ac:name="title">IN REVIEW</ac:parameter></ac:structured-macro></td></tr></tbody></table></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="excerpt"><ac:rich-text-body><p>Technical requirements for multiple benefits per promotion.</p></ac:rich-text-body></ac:structured-macro>
+<h1>Technical Solution Overview</h1>
+<p>POM solution is based on TMF&nbsp;671 Spec &rarr; promotion resource. Field <code>multi&#8203;Benefit</code> is <strong>new </strong>and <s>legacy flag removed</s>.</p>
+<h2>New/Modified/Decommissioned Interfaces</h2>
+<p>The following table describes the interface changes:</p>
+<table><tbody>
+<tr><th>Change Type (new, modified, decommission)</th><th>Consuming Application</th><th>Producing Application</th><th>Link to API Specification</th><th>Change description</th></tr>
+<tr><td rowspan="2">Modified</td><td>Promo Management API (TMF 671)</td><td>Promotion Database</td><td><a href="https://swagger.example.com/promo">Link</a></td><td><ol><li>The database already supports 1-many relation</li><li>New column on Promotion table</li></ol></td></tr>
+<tr><td>POM UI</td><td>Promo Management API (TMF 671)</td><td><a href="https://swagger.example.com/ui">Link</a></td><td><ol><li>POM UI change<ol><li>Longer description length</li><li>To support multiple benefits, with following details<ol><li>Max 2, if benefit is of type HW<ol><li>Hardware Financing credit override</li><li>One of:<ol><li>Hardware Save&amp;Return credit</li><li>Hardware Trade-In credit</li></ol></li></ol></li><li>OR Max 8 non HW benefits<ol><li>Non HW discount codes should be unique</li></ol></li><li>Options to select multi vs single benefit</li></ol></li></ol></li><li>Promo Management API (Config time) to support multiple actions/benefits</li></ol></td></tr>
+</tbody></table>
+<h2>Stacking Rules</h2>
+<p>Safety net checks, details here <ac:link><ri:page ri:space-key="POM" ri:content-title="POM-680 Stacking Verify API" /><ac:plain-text-link-body><![CDATA[POM-680 Stacking Verify API]]></ac:plain-text-link-body></ac:link> and <ac:structured-macro ac:name="jira"><ac:parameter ac:name="key">POM-21072</ac:parameter></ac:structured-macro>.</p>
+<table><tbody>
+<tr><th>ID</th><th>Benefit Type</th><th>Safety net check to allow stacking with</th></tr>
+<tr><td>1</td><td>Multiple Hardware</td><td>2,4</td></tr>
+<tr><td>2</td><td>Multiple Service</td><td>1,3,4</td></tr>
+<tr><td>3</td><td>Single Hardware</td><td>2,4,3 (with checks)</td></tr>
+<tr><td>4</td><td>Single Service</td><td>1,2,3,4 | all</td></tr>
+</tbody></table>
+<h1>POM-664 HLD</h1>
+<h2>PQS HL Solution</h2>
+<p><strong>High Level Solution:</strong></p>
+<ol><li>Enhance existing promotion qualification (v2) api</li></ol>
+<p>Sample response of a Multi Hardware Promotion. Request: POST /v1/promotion-management/benefit/multi-benefit/file-upload</p>
+<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">json</ac:parameter><ac:plain-text-body><![CDATA[{
+  "promotionDetails": [
+    {
+      "multiBenefit ": true, // NEW ATTRIBUTE
+      "promotionActions": [
+        { "actionType": "WL_HwCreditOverride", "discountCode": "RP020MAPR", "amount": "10.00" },
+        { "actionType": "WL_SRCreditOverride", "displayNameFR": "Promo, 20$x24M, 5G Populaire" }
+      ]
+    }
+  ]
+}]]></ac:plain-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">Assumption</ac:parameter><ac:rich-text-body><h3>Heading in panel</h3><p>PQS stays backward compatible.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Error scenarios</ac:parameter><ac:rich-text-body><ul><li>Duplicate codes return 409</li></ul></ac:rich-text-body></ac:structured-macro>
+<h2>CITSEL HL Solution</h2>
+<p>Sample Response:</p>
+<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">json</ac:parameter><ac:plain-text-body><![CDATA[{ "actionType": "WL_ServiceDiscount", "multiBenefit": true }]]></ac:plain-text-body></ac:structured-macro>
+<h2>SalesHub HL Solution</h2>
+<p>SalesHub HLD (<ac:link><ri:user ri:userkey="key-cheryl" /></ac:link>to complete) and to check <ac:link><ri:user ri:userkey="key-ghost" /></ac:link>.</p>
+<p><ac:image ac:alt="Hardware page"><ri:attachment ri:filename="ssp-hardware-page.png" /></ac:image></p>
+<ac:task-list><ac:task><ac:task-id>1</ac:task-id><ac:task-status>complete</ac:task-status><ac:task-body>Confirm CSV format</ac:task-body></ac:task><ac:task><ac:task-id>2</ac:task-id><ac:task-status>incomplete</ac:task-status><ac:task-body>Update swagger by <time datetime="2026-05-28" /></ac:task-body></ac:task></ac:task-list>
+<ac:adf-extension><ac:adf-node type="panel"><ac:adf-attribute key="panel-type">note</ac:adf-attribute><ac:adf-content><p>ADF panel body appears once.</p></ac:adf-content></ac:adf-node><ac:adf-fallback><div><p>ADF panel body appears once.</p></div></ac:adf-fallback></ac:adf-extension>
+<ac:structured-macro ac:name="roadmap-planner"><ac:parameter ac:name="timeline">Q3</ac:parameter></ac:structured-macro>
+<ac:structured-macro ac:name="scroll-ignore"><ac:rich-text-body><p>Content of an unknown container macro.</p></ac:rich-text-body></ac:structured-macro>
+<h2>Use Case Triggers</h2>
+<p><ac:placeholder>Events which trigger this epic</ac:placeholder></p>
+<h2>Assumptions</h2>
+<p>&lt;List any assumptions made when designing this epic&gt;</p>
+<h2>Security Impacts</h2>
+<h2>Data &amp; AI (ED&amp;A) Solution (Srinivasa Venkatesh - EXT to complete)</h2>
+<h2>RB360 &amp; RBCEL HL Solution</h2>
+<p>See <a href="https://wiki.example.com/rb360">RB360 page</a>.</p>

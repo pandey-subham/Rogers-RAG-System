@@ -1,0 +1,72 @@
+# Source configuration. Secrets are NEVER stored here – they come from environment variables
+# (see .env.example). ${VAR} placeholders are expanded from the environment.
+
+confluence:
+  base_url: ${CONFLUENCE_BASE_URL}
+
+  # Which spaces to ingest (overridable with CONFLUENCE_SPACES=all  or  CONFLUENCE_SPACES=ABC,XYZ):
+  #   all            → every global space the (read-only) service account can see
+  #   [ABC, XYZ]     → only these spaces (entries may also be objects with the keys of space_defaults)
+  spaces: all
+
+  # Deny-list, always applied (design doc 11), e.g. [HR, LEGAL].
+  exclude_spaces: []
+
+  # Defaults for every space. Any key can be overridden per space in space_overrides.
+  space_defaults:
+    include_blogposts: false
+    # Groups that can see an UNRESTRICTED page (space permission). Page/ancestor view
+    # restrictions are always read from Confluence and applied on top of this.
+    acl_groups: ["confluence-users"]
+    root_page_ids: []        # ingest only these sub-trees; empty = whole space
+    exclude_page_ids: []     # skip these pages and everything below them
+    page_rules:
+      # Title prefix that marks an "epic" page; its sub-pages inherit the key. null = disabled.
+      epic_title_pattern: '^(?P<key>[A-Z][A-Z0-9]+-\d+)\b'
+      template_titles: []
+      template_title_patterns: []
+      template_labels: ["template"]
+      dashboard_titles: []
+      dashboard_title_patterns: []
+      index_dashboards: false
+      exclude_titles: []
+      exclude_title_patterns: []
+      exclude_labels: []
+
+  # Per-space conventions (only the keys you list are changed). Examples:
+  space_overrides:
+    - key: POM
+      page_rules:
+        template_titles: ["POM-0 Sample Epic"]
+        dashboard_titles: ["Release Train Dashboard"]
+    # - key: ARCH
+    #   root_page_ids: ["123456"]          # only the "Architecture Decisions" sub-tree
+    #   page_rules:
+    #     epic_title_pattern: null         # this space has no Jira-keyed epic pages
+    #     exclude_title_patterns: ['(?i)^archive\b']
+
+  include_archived: false          # D4
+  include_resolved_comments: false # D4
+  fetch_comments: true
+  fetch_attachments: true          # inventory only in phase 1 (no download / OCR)
+  attachment_max_bytes: 20971520
+  include_max_depth: 3
+
+  # Restrict regex-detected Jira keys to these projects (empty = any KEY-123).
+  jira_project_keys: []
+
+  http:
+    timeout_seconds: 30
+    max_retries: 5
+    backoff_seconds: 1.0
+    page_limit: 100
+
+chunking:                          # D2
+  target_tokens: 500
+  max_tokens: 800
+  min_tokens: 120
+  overlap_tokens: 60
+  chars_per_token: 3.5             # conservative estimate until the embedding tokenizer is chosen
+
+storage:
+  database_path: data/rogers_rag.db

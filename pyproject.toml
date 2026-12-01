@@ -7,10 +7,17 @@ name = "rogers-rag"
 version = "0.1.0"
 description = "RAG system over Confluence, Jira and GitHub with Jira-driven workflows"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "httpx>=0.27",
+    "defusedxml>=0.7",
+    "pyyaml>=6.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "mypy"]
+
+[project.scripts]
+rogers-rag = "rogers_rag.ingestion.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

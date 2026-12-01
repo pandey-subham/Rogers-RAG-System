@@ -545,6 +545,40 @@ Copy-Item .env.example .env
 
 Fill in `.env` with your Jira, Confluence, GitHub, LLM and database settings.
 
+## Confluence ingestion (up to chunking)
+
+Implements [docs/confluence-ingestion-and-chunking.md](docs/confluence-ingestion-and-chunking.md):
+tree walk → raw layer → storage-XHTML parser → canonical Markdown → structure-aware chunks, with
+the four zero-data-loss checks. Chunks are stored in the local SQLite DB (`data/rogers_rag.db`)
+with `embedding_status = PENDING`; embedding and vector upload are a later stage.
+
+It is generic: any page of any space goes through the same parser/chunker (POM-664 in the design
+doc is only the worked example). What is ingested and how pages are classified is configuration
+in `configs/sources.yaml`:
+
+| Setting | Purpose |
+| ------- | ------- |
+| `spaces: all` / `[ABC, XYZ]` | Every space the service account can see, or a fixed list |
+| `exclude_spaces` | Deny-list (e.g. `HR`, `LEGAL`) |
+| `space_defaults` | Rules for every space (ACL groups, blog posts, page rules) |
+| `space_overrides` | Per-space conventions – only the listed keys change |
+| `root_page_ids` / `exclude_page_ids` | Ingest only some sub-trees / skip sub-trees |
+| `page_rules` | Epic title pattern (or `null`), template / dashboard / exclude rules by exact title, regex or label |
+
+```powershell
+# Needs CONFLUENCE_BASE_URL + CONFLUENCE_PAT in .env
+rogers-rag confluence check-connection            # lists the spaces that will be ingested
+rogers-rag confluence sync --mode full            # first run / weekly (all spaces)
+rogers-rag confluence sync --mode full --space ABC
+rogers-rag confluence sync --mode incremental     # changed pages since the last run
+rogers-rag confluence reparse                     # rebuild chunks from the raw layer, no API calls
+rogers-rag confluence report                      # latest run + pages that FAILED / PARTIAL
+rogers-rag confluence export-chunks --pending-only --out chunks.jsonl
+
+# Offline: try the parser/chunker on one storage-format file (no Confluence, no DB)
+rogers-rag confluence parse-file page.xml --title "My page" --out out/
+```
+
 ## Run tests
 
 ```powershell
